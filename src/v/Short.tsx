@@ -13,8 +13,9 @@ import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, gradeFor } from "./grade";
 import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
 import { Overlay } from "./Overlay";
+import { TOTAL_NEW, toOld } from "./warp";
 
-export const SHORT_FRAMES = TOTAL;
+export const SHORT_FRAMES = TOTAL_NEW; void TOTAL;
 type PostToggles = { ink: boolean; lens: boolean; bloom: boolean; grade: boolean; msaa: number; audio: boolean };
 const toggles = (): PostToggles => ({ ink: true, lens: false, bloom: true, grade: true, msaa: 4, audio: false, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
 
@@ -27,7 +28,7 @@ const makeBloom = () => {
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const Inner: React.FC<{ id: number }> = ({ id }) => {
-  const f = useCurrentFrame();
+  const f = toOld(useCurrentFrame());
   const { camera, scene } = useThree();
   const world = useMemo(() => new World(), []);
   const on = useMemo(toggles, []);
@@ -72,8 +73,9 @@ const ShotView: React.FC<{ id: number; alpha: number }> = ({ id, alpha }) => (
 );
 
 export const Short: React.FC = () => {
-  const f = useCurrentFrame();
-  const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
+  const f = toOld(useCurrentFrame());
+  const fl = Math.floor(f - FLASH_AT);
+  const flash = fl >= 0 && fl < 4 ? [1, 0.75, 0.45, 0.2][fl] : 0;
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} alpha={l.alpha} />)}

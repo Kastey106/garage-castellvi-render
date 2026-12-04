@@ -137,7 +137,7 @@ const CAMS: Record<number, Key[]> = {
 /** impact kicks: flip sign every frame, decay over 7 frames */
 export const KICKS = [S(W.leerlo), S(W.grave0), S(W.grave2), S(W.refri)];
 const kickAt = (f: number) => {
-  for (const k0 of KICKS) { const d = f - k0; if (d >= 0 && d < 7) return (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); }
+  for (const k0 of KICKS) { const d = Math.floor(f - k0); if (d >= 0 && d < 7) return (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); }
   return 0;
 };
 export const camAt = (id: number, f: number): Cam => {

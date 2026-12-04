@@ -4,6 +4,7 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { FPS, W, clamp01, easeOut } from "./story";
+import { toOld } from "./warp";
 
 const INK = "#241726", CREAM = "#fffaf0";
 const CX = 330, CY = 330;            // bubble / icon centre
@@ -95,7 +96,7 @@ const ROUNDS: Round[] = [
 const DOTS = ["#3b3742", "#93a9d8", "#eceef4", "#ffffff"];
 
 export const Overlay: React.FC = () => {
-  const t = useCurrentFrame() / FPS;
+  const t = toOld(useCurrentFrame()) / FPS;
   const els: React.ReactNode[] = [];
   // progress dots: rounds 1..4
   if (t > 8.85 && t < 36.1) {
