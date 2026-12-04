@@ -1,0 +1,36 @@
+# Renders the Remotion short in parallel chunks on GitHub-hosted runners (software WebGL),
+# one artifact per chunk; the cloud session downloads and joins them.
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      total: { description: "total frames", required: true, default: "1480" }
+      chunks: { description: "number of chunks", required: true, default: "16" }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          T, N = int("${{ inputs.total }}"), int("${{ inputs.chunks }}")
+          s = [round(i * T / N) for i in range(N + 1)]
+          print("matrix=" + json.dumps({"r": [f"{s[i]}-{s[i+1]-1}" for i in range(N)]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: "${{ fromJson(needs.plan.outputs.matrix) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: render ${{ matrix.r }}
+        run: npx remotion render src/index.tsx Short "out/part_${{ matrix.r }}.mp4" --frames=${{ matrix.r }} --gl=swangle --concurrency=1 --timeout=300000 --crf=16 --log=error --props='{"post":{"dpr":1.5}}'
+      - uses: actions/upload-artifact@v4
+        with: { name: "part_${{ matrix.r }}", path: "out/part_${{ matrix.r }}.mp4", retention-days: 3 }
