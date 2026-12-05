@@ -6,7 +6,7 @@ on:
     inputs:
       total: { description: "total frames", required: true, default: "1480" }
       chunks: { description: "number of chunks", required: true, default: "16" }
-      conc: { description: "frames rendered in parallel inside each machine", required: true, default: "4" }
+      conc: { description: "frames rendered in parallel inside each machine", required: true, default: "1" }
       scale: { description: "output scale (2 = 1440x2560)", required: true, default: "2" }
 jobs:
   plan:
