@@ -6,6 +6,8 @@ on:
     inputs:
       total: { description: "total frames", required: true, default: "1480" }
       chunks: { description: "number of chunks", required: true, default: "16" }
+      conc: { description: "frames rendered in parallel inside each machine", required: true, default: "4" }
+      scale: { description: "output scale (2 = 1440x2560)", required: true, default: "2" }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -30,7 +32,8 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: npx remotion browser ensure
+      - run: nproc && free -g
       - name: render ${{ matrix.r }}
-        run: npx remotion render src/index.tsx Short "out/part_${{ matrix.r }}.mp4" --frames=${{ matrix.r }} --gl=swangle --concurrency=1 --timeout=300000 --crf=16 --log=error --scale=2
+        run: npx remotion render src/index.tsx Short "out/part_${{ matrix.r }}.mp4" --frames=${{ matrix.r }} --gl=swangle --concurrency=${{ inputs.conc }} --timeout=300000 --crf=16 --log=error --scale=${{ inputs.scale }}
       - uses: actions/upload-artifact@v4
         with: { name: "part_${{ matrix.r }}", path: "out/part_${{ matrix.r }}.mp4", retention-days: 3 }
