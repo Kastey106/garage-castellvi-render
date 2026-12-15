@@ -4,7 +4,9 @@
 |---|---|---|---|---|
 | 2026-12-04 | Colores del humo del escape (`shorts/humo-escape`) | (a) juego por rondas + (f) señal | ¿Qué te dice el humo de tu coche? | (entregado a mano) |
 | 2026-12-05 | Presión de neumáticos: el número del flanco es la máxima, pegatina de la puerta, medir en frío, el frío la baja (`shorts/presion-neumaticos`) | (d) truco de mecánico | El número de tu rueda NO es la presión que debes poner | [planificador](https://app.metricool.com/planner/calendar?blogId=8593470&openWithPostUuid=-8494685544994419460) · domingo 6 dic 16:00 (Madrid), autoPublish false |
+| 2026-12-15 | Apagón: kit de 72 h — agua 1,5 L/persona/día, radio a pilas, nevera 4 h / congelador 48 h, efectivo (`shorts/apagon-72h`). **Canal: Kastey - Supervivencia y Prepper** | (a) quiz por rondas | ¿Sobrevivirías 72 horas sin luz? | (subida a mano: Metricool solo tiene Garage Castellví) |
 
 Notas:
 - Vídeos finales en la rama `media` (las releases no se pueden crear desde la sesión automática).
 - 2026-12-05: escenario calle del taller con luz de tarde (golden, sol detrás de cámara), coche verde, conductor Pablo (mostaza), mecánico mono gris/gorra naranja. Próximo: cambiar de escenario (p. ej. interior del taller o carretera) y de formato.
+- 2026-12-15: apagón (src/a): calle de día con semáforo que se apaga en «luz», quiz en luz de tarde, Marta (mostaza) y Jordi, vecino prepper (chaqueta verde oliva, gorra verde). Voz a tempo 1.12 con pausas de 1,4 s.
