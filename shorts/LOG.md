@@ -12,3 +12,4 @@ Notas:
 - 2026-12-15: apagón (src/a): calle de día con semáforo que se apaga en «luz», quiz en luz de tarde, Marta (mostaza) y Jordi, vecino prepper (chaqueta verde oliva, gorra verde). Voz a tempo 1.12 con pausas de 1,4 s.
 - 2026-12-20: auditoría ferroviaria (src/t): estación con tren, Marta y el técnico Raúl; 13 tomas, 1964 fotogramas, voz ElevenLabs a tempo 1.15. Canal Kastey, la sube David a mano.
 - 2026-12-21: historia de Victorinox (src/v): valle de Ibach, paleta fría sin naranjas, Karl Elsener y su madre Victoria; 13 tomas, 2239 fotogramas, voz ElevenLabs tempo 1.25, música alpina sintetizada. Canal Kastey, la sube David a mano.
+- 2026-12-21: qué ver en Asturias (src/ast): 10 tomas, 1927 fotogramas, voz ElevenLabs tempo 1.15, música celta asturiana sintetizada. Canal Rinconeros, la sube David a mano.
