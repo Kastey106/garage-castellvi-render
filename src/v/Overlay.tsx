@@ -1,15 +1,14 @@
-// The quiz layer drawn over the 3D picture (720 x 1280 SVG, same plum ink as the cast): round progress dots,
-// the "?" bubble with its countdown ring, the answer icons, the comment bubble, the follow badge and the loop hint.
-// Symbols only, no words. Kept out of the right-hand button column and the bottom quarter (Shorts UI).
+// The info layer drawn over the 3D picture (720 x 1280 SVG, same plum ink as the cast): knife, museum frame, year cards,
+// workshop, pin, heart, people, suitcase, shield, crate, price tag, coins, patent, lifebuoy, bar chart, brand banners, drop,
+// globe, cap, gift, handshake, "500 M" counter, backpack. Own drawings only; no orange. Kept out of the right-hand column.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { FPS, W, clamp01, easeOut } from "./story";
+import { FPS, clamp01, easeOut, TOTAL } from "./story";
 import { toOld } from "./warp";
 
-const INK = "#241726", CREAM = "#fffaf0";
-const CX = 330, CY = 330;            // bubble / icon centre
+const INK = "#241726", CREAM = "#fffaf0", RED = "#d8261f", GREEN = "#2fa35a", BLUE = "#2f5fa8", SKY = "#8fd0f5", STEEL = "#c9d0d8", BROWN = "#7a5a44";
+const CX = 330, CY = 340;
 const pop = (t: number, t0: number, t1: number) => {
-  // elastic in over 0.3 s, quick shrink over the last 0.2 s
   if (t < t0 || t > t1) return 0;
   const a = (t - t0) / 0.3, b = (t1 - t) / 0.2;
   const inS = a >= 1 ? 1 : 1.18 * Math.sin(a * Math.PI * 0.62) / Math.sin(Math.PI * 0.62);
@@ -17,106 +16,258 @@ const pop = (t: number, t0: number, t1: number) => {
 };
 const G: React.FC<{ s: number; x?: number; y?: number; rot?: number; children: React.ReactNode }> = ({ s, x = CX, y = CY, rot = 0, children }) =>
   s <= 0.001 ? null : <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>{children}</g>;
-
-// ---------- drawings (centred on 0,0, ~200 px tall) ----------
-const Bubble: React.FC<{ ring: number }> = ({ ring }) => (
-  <>
-    <path d="M -40 92 L -78 150 L 8 100 Z" fill={CREAM} stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-    <circle r={112} fill={CREAM} stroke={INK} strokeWidth={10} />
-    <path d="M -10 96 L 30 96" stroke={CREAM} strokeWidth={14} />
-    {ring > 0 && <circle r={128} fill="none" stroke="#ffb21a" strokeWidth={14} strokeLinecap="round"
-      strokeDasharray={`${2 * Math.PI * 128 * ring} 2000`} transform="rotate(-90)" />}
-    <text x={0} y={46} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" fontWeight={900} fontSize={150} fill="#d8443a" stroke={INK} strokeWidth={8} paintOrder="stroke">?</text>
-  </>
-);
-const Disc: React.FC<{ fill?: string; children: React.ReactNode }> = ({ fill = CREAM, children }) => (
+const Disc: React.FC<{ fill?: string; children?: React.ReactNode }> = ({ fill = CREAM, children }) => (
   <><circle r={112} fill={fill} stroke={INK} strokeWidth={10} />{children}</>
 );
-const drop = (x: number, y: number, s: number, fill: string) =>
-  <path d={`M ${x} ${y - 60 * s} C ${x + 34 * s} ${y - 14 * s}, ${x + 42 * s} ${y + 8 * s}, ${x + 42 * s} ${y + 22 * s} A ${42 * s} ${42 * s} 0 1 1 ${x - 42 * s} ${y + 22 * s} C ${x - 42 * s} ${y + 8 * s}, ${x - 34 * s} ${y - 14 * s}, ${x} ${y - 60 * s} Z`}
-    fill={fill} stroke={INK} strokeWidth={9} strokeLinejoin="round" />;
-const Fuel = () => <Disc>{drop(-44, 10, 0.75, "#f0b429")}{drop(40, -18, 0.9, "#f0b429")}{drop(20, 58, 0.55, "#f0b429")}
-  <path d="M 52 40 h 34 M 69 23 v 34" stroke={INK} strokeWidth={12} strokeLinecap="round" /></Disc>;
-const Oil = () => (
-  <Disc>
-    <path d="M -70 30 L -70 -10 Q -70 -24 -56 -24 L 6 -24 L 30 -44 L 40 -36 L 22 -14 L 22 30 Z" fill="#2f2b36" stroke={INK} strokeWidth={9} strokeLinejoin="round" />
-    <path d="M 22 -8 L 86 -42 L 92 -34 L 30 6 Z" fill="#2f2b36" stroke={INK} strokeWidth={9} strokeLinejoin="round" />
-    <path d="M -46 -24 L -46 -40 L -22 -40 L -22 -24" fill="none" stroke={INK} strokeWidth={9} />
-    {drop(88, 6, 0.32, "#d49a1a")}
-    <rect x={-80} y={30} width={112} height={14} rx={6} fill={INK} />
-  </Disc>
+const txt = (s: string, size: number, fill: string, y = size * 0.36, x = 0) =>
+  <text x={x} y={y} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" fontWeight={900} fontSize={size} fill={fill} stroke={INK} strokeWidth={size / 14} paintOrder="stroke">{s}</text>;
+const line = { stroke: INK, strokeWidth: 9, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+
+// ---------- drawings (centred on 0,0, ~220 px) ----------
+const Knife: React.FC<{ open?: number }> = ({ open = 1 }) => (
+  <g>
+    <g transform={`rotate(${-60 * open} -70 20)`}><path d="M -70 14 L 70 -6 Q 108 0 112 22 L -70 30 Z" fill={STEEL} {...line} /></g>
+    <g transform={`rotate(${-130 * open} -70 20)`}><path d="M -70 14 L 40 8 L 44 22 L -70 30 Z" fill="#aab3bd" {...line} /></g>
+    <rect x={-120} y={-6} width={190} height={50} rx={24} fill={RED} {...line} />
+    <circle cx={-98} cy={19} r={9} fill={CREAM} stroke={INK} strokeWidth={6} />
+    <path d="M -60 6 L 40 6" stroke="#ffb3ae" strokeWidth={8} strokeLinecap="round" />
+  </g>
 );
-const Water = () => <Disc>{drop(-18, 8, 1.0, "#8fd0f5")}<path d="M 30 30 l 22 22 l 44 -52" fill="none" stroke="#2fa35a" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" /></Disc>;
-const Coolant = () => (
-  <Disc>
-    <rect x={-14} y={-78} width={28} height={92} rx={14} fill={CREAM} stroke={INK} strokeWidth={9} />
-    <rect x={-6} y={-40} width={12} height={54} fill="#d8443a" />
-    <circle cx={0} cy={28} r={24} fill="#d8443a" stroke={INK} strokeWidth={9} />
-    {[-50, 50].map((x) => <path key={x} d={`M ${x - 22} ${-30} l 16 0 M ${x - 22} ${-6} l 16 0`} stroke={INK} strokeWidth={8} strokeLinecap="round" />)}
-    <path d="M -80 72 q 20 -16 40 0 t 40 0 t 40 0 t 40 0" fill="none" stroke="#2f7de1" strokeWidth={10} strokeLinecap="round" />
-  </Disc>
+const Frame: React.FC = () => (
+  <g>
+    <rect x={-120} y={-130} width={240} height={260} rx={8} fill="#3a2a2e" stroke={INK} strokeWidth={10} />
+    <rect x={-94} y={-104} width={188} height={208} fill={CREAM} stroke={INK} strokeWidth={6} />
+    <g transform="translate(0 6) scale(0.62) rotate(-30)"><Knife open={0.8} /></g>
+    <rect x={-70} y={140} width={140} height={12} rx={6} fill={STEEL} stroke={INK} strokeWidth={5} />
+  </g>
 );
-const Warn = () => (
-  <>
-    <path d="M 0 -70 L 72 56 L -72 56 Z" fill="#ffd23a" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-    <path d="M 0 -26 L 0 16" stroke={INK} strokeWidth={14} strokeLinecap="round" /><circle cy={36} r={8} fill={INK} />
-  </>
+const Year: React.FC<{ y: string }> = ({ y }) => (
+  <g>
+    <rect x={-160} y={-96} width={320} height={192} rx={26} fill={CREAM} stroke={INK} strokeWidth={10} />
+    <path d="M -160 -70 Q -160 -96 -134 -96 L 134 -96 Q 160 -96 160 -70 L 160 -44 L -160 -44 Z" fill={RED} stroke={INK} strokeWidth={10} strokeLinejoin="round" />
+    {[-90, 90].map((x) => <rect key={x} x={x - 9} y={-118} width={18} height={44} rx={9} fill={INK} />)}
+    {txt(y, 104, INK, 62, 0)}
+  </g>
 );
-const Snow = () => (
-  <Disc fill="#dff1ff">
-    {[0, 60, 120].map((a) => <g key={a} transform={`rotate(${a})`}><path d="M 0 -70 L 0 70 M -18 -52 L 0 -36 L 18 -52 M -18 52 L 0 36 L 18 52" fill="none" stroke="#2f7de1" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" /></g>)}
-  </Disc>
+const Chalet: React.FC<{ wob?: number }> = ({ wob = 0 }) => (
+  <g transform={`rotate(${wob})`}>
+    <rect x={-100} y={-10} width={200} height={110} fill="#74503c" {...line} />
+    <rect x={-100} y={60} width={200} height={40} fill="#efe9dc" {...line} />
+    <path d="M -126 -6 L 0 -90 L 126 -6 Z" fill="#55525c" {...line} />
+    <rect x={-18} y={46} width={36} height={54} fill="#4a3a34" {...line} />
+    {[-62, 62].map((x) => <rect key={x} x={x - 20} y={10} width={40} height={36} fill="#3a5a86" stroke={INK} strokeWidth={7} />)}
+    <rect x={44} y={-70} width={20} height={34} fill="#9a9ca4" {...line} />
+  </g>
 );
-const SMOKE_COL = ["#3b3742", "#93a9d8", "#f3f4f8", "#ffffff"];
-const Comment = () => (
-  <>
-    <path d="M -150 -90 Q -150 -120 -120 -120 L 120 -120 Q 150 -120 150 -90 L 150 40 Q 150 70 120 70 L -40 70 L -90 120 L -80 70 L -120 70 Q -150 70 -150 40 Z" fill={CREAM} stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-    {SMOKE_COL.map((c, i) => <circle key={i} cx={-96 + i * 64} cy={-28} r={24} fill={c} stroke={INK} strokeWidth={7} />)}
-    <text x={0} y={52} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" fontWeight={900} fontSize={64} fill="#d8443a" stroke={INK} strokeWidth={5} paintOrder="stroke">?</text>
-  </>
+const Pin: React.FC = () => (
+  <g>
+    <path d="M 0 118 Q -86 20 -86 -22 A 86 86 0 0 1 86 -22 Q 86 20 0 118 Z" fill={RED} {...line} />
+    <rect x={-12} y={-56} width={24} height={64} fill="#fff" /><rect x={-32} y={-36} width={64} height={24} fill="#fff" />
+  </g>
 );
-const Badge = () => (
-  <Disc fill="#2f5fa8">
-    <g transform="rotate(-40)"><rect x={-11} y={-60} width={22} height={100} fill={CREAM} stroke={INK} strokeWidth={7} />
-      <circle cy={-66} r={30} fill={CREAM} stroke={INK} strokeWidth={7} /><rect x={-10} y={-104} width={20} height={36} fill="#2f5fa8" />
-      <circle cy={50} r={18} fill={CREAM} stroke={INK} strokeWidth={7} /></g>
-    <circle cx={74} cy={-74} r={34} fill="#d8443a" stroke={INK} strokeWidth={8} />
-    <path d="M 74 -92 v 36 M 56 -74 h 36" stroke={CREAM} strokeWidth={10} strokeLinecap="round" />
-  </Disc>
+const Heart: React.FC<{ ribbon?: boolean }> = ({ ribbon }) => (
+  <g>
+    <path d="M 0 96 C -120 18 -110 -78 -50 -80 C -22 -80 -6 -62 0 -46 C 6 -62 22 -80 50 -80 C 110 -78 120 18 0 96 Z" fill={RED} {...line} />
+    <path d="M -56 -48 Q -44 -62 -30 -58" fill="none" stroke="#ffb3ae" strokeWidth={9} strokeLinecap="round" />
+    {ribbon && <g><path d="M -60 -90 L 60 110" stroke={INK} strokeWidth={34} strokeLinecap="round" /><path d="M -60 -90 L 60 110" stroke="#3a3f4a" strokeWidth={20} strokeLinecap="round" /></g>}
+  </g>
+);
+const Person: React.FC<{ x: number; y?: number; col: string; s?: number }> = ({ x, y = 0, col, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <circle cy={-46} r={26} fill="#f1cfae" {...line} strokeWidth={8} />
+    <path d="M -38 70 Q -38 -8 0 -8 Q 38 -8 38 70 Z" fill={col} {...line} strokeWidth={8} />
+  </g>
+);
+const People: React.FC = () => (
+  <g><rect x={-130} y={-96} width={260} height={192} rx={26} fill={CREAM} stroke={INK} strokeWidth={10} />
+    <Person x={-70} y={10} col="#4d6b8f" s={0.9} /><Person x={0} y={0} col="#3f7a52" /><Person x={70} y={10} col="#c8403a" s={0.9} /></g>
+);
+const Suitcase: React.FC<{ cross?: boolean }> = ({ cross }) => (
+  <g>
+    <path d="M -36 -52 L -36 -76 Q -36 -90 -22 -90 L 22 -90 Q 36 -90 36 -76 L 36 -52" fill="none" {...line} strokeWidth={12} />
+    <rect x={-100} y={-56} width={200} height={140} rx={20} fill={BROWN} {...line} />
+    <rect x={-100} y={-6} width={200} height={14} fill="#5a4034" /><rect x={-14} y={-18} width={28} height={36} rx={6} fill={STEEL} stroke={INK} strokeWidth={6} />
+    {cross && <g><path d="M -90 -80 L 90 100 M 90 -80 L -90 100" stroke={INK} strokeWidth={46} strokeLinecap="round" /><path d="M -90 -80 L 90 100 M 90 -80 L -90 100" stroke={RED} strokeWidth={30} strokeLinecap="round" /></g>}
+  </g>
+);
+const Shield: React.FC<{ x?: boolean }> = ({ x }) => (
+  <g>
+    <path d="M -100 -100 L 100 -100 L 100 20 Q 100 84 0 124 Q -100 84 -100 20 Z" fill={RED} {...line} />
+    <rect x={-14} y={-72} width={28} height={110} fill="#fff" /><rect x={-48} y={-36} width={96} height={28} fill="#fff" />
+    {x && <g><path d="M -88 -90 L 88 112 M 88 -90 L -88 112" stroke={INK} strokeWidth={46} strokeLinecap="round" /><path d="M -88 -90 L 88 112 M 88 -90 L -88 112" stroke="#3a3f4a" strokeWidth={30} strokeLinecap="round" /></g>}
+  </g>
+);
+const Crate: React.FC = () => (
+  <g>
+    <rect x={-120} y={-40} width={240} height={120} rx={10} fill="#8a6a54" {...line} />
+    {[-60, 0, 60].map((x) => <g key={x} transform={`translate(${x} -70) scale(0.42) rotate(-70)`}><Knife open={0} /></g>)}
+    <path d="M -120 4 L 120 4" stroke={INK} strokeWidth={6} /><path d="M -120 42 L 120 42" stroke={INK} strokeWidth={6} />
+  </g>
+);
+const Leave: React.FC = () => (
+  <g><rect x={-130} y={-96} width={260} height={192} rx={26} fill={CREAM} stroke={INK} strokeWidth={10} />
+    <Person x={-60} y={10} col="#4d6b8f" s={0.9} /><Person x={-4} y={10} col="#3f7a52" s={0.9} />
+    <path d="M 20 10 L 100 10 M 72 -18 L 100 10 L 72 38" fill="none" stroke={RED} strokeWidth={20} strokeLinecap="round" strokeLinejoin="round" /></g>
+);
+const Tag: React.FC = () => (
+  <g>
+    <path d="M -110 -50 L 40 -50 L 112 0 L 40 50 L -110 50 Z" fill={CREAM} {...line} transform="translate(0 -40)" />
+    <circle cx={-84} cy={-40} r={11} fill={INK} />
+    <path d="M -20 -66 L -20 -14 M -42 -34 L -20 -12 L 2 -34" fill="none" stroke={GREEN} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
+    <g transform="translate(0 92)">{txt("$", 70, BLUE)}</g>
+  </g>
+);
+const Vs: React.FC = () => (
+  <g><circle r={112} fill={CREAM} stroke={INK} strokeWidth={10} />
+    <g transform="translate(-6 -6) scale(0.8) rotate(-38)"><Knife open={0.15} /></g>
+    <g transform="translate(6 6) scale(0.8) rotate(38) scale(1 -1)"><Knife open={0.15} /></g></g>
+);
+const Coins: React.FC = () => (
+  <g>
+    {[0, 1, 2].map((i) => <ellipse key={i} cx={-30} cy={40 - i * 26} rx={64} ry={22} fill="#e8e4d6" {...line} strokeWidth={8} />)}
+    <path d="M 70 -70 L 70 40 M 40 14 L 70 46 L 100 14" fill="none" stroke={INK} strokeWidth={34} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M 70 -70 L 70 40 M 40 14 L 70 46 L 100 14" fill="none" stroke={RED} strokeWidth={20} strokeLinecap="round" strokeLinejoin="round" />
+  </g>
+);
+const Patent: React.FC = () => (
+  <g>
+    <rect x={-96} y={-120} width={192} height={240} rx={14} fill={CREAM} {...line} />
+    {[0, 1, 2].map((i) => <path key={i} d={`M -60 ${-80 + i * 26} L 60 ${-80 + i * 26}`} stroke="#9aa2b8" strokeWidth={8} strokeLinecap="round" />)}
+    <g transform="translate(-4 36) scale(0.5) rotate(-20)"><Knife open={0.2} /></g>
+    <circle cx={58} cy={84} r={32} fill={RED} {...line} strokeWidth={7} /><path d="M 44 84 L 56 96 L 74 72" fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+  </g>
+);
+const Chart: React.FC = () => (
+  <g><rect x={-130} y={-100} width={260} height={200} rx={24} fill={CREAM} stroke={INK} strokeWidth={10} />
+    {[0, 1, 2, 3].map((i) => <rect key={i} x={-96 + i * 54} y={70 - (i + 1) * 34} width={38} height={(i + 1) * 34} fill={GREEN} {...line} strokeWidth={7} />)}
+    <path d="M -100 30 L -20 -10 L 30 10 L 100 -64" fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M 100 -64 L 100 -34 M 100 -64 L 70 -64" stroke={INK} strokeWidth={14} strokeLinecap="round" /></g>
+);
+const Buoy: React.FC = () => (
+  <g><circle r={100} fill="#fff" {...line} /><circle r={42} fill={SKY} stroke={INK} strokeWidth={9} />
+    {[0, 90, 180, 270].map((a) => <path key={a} d="M -22 -58 L 22 -58 L 26 -98 L -26 -98 Z" fill={RED} stroke={INK} strokeWidth={7} strokeLinejoin="round" transform={`rotate(${a + 45})`} />)}</g>
+);
+const Banner: React.FC<{ text: string; col?: string; w?: number; size?: number }> = ({ text, col = RED, w = 360, size = 68 }) => (
+  <g><rect x={-w / 2} y={-62} width={w} height={124} rx={24} fill={col} stroke={INK} strokeWidth={10} />{txt(text, size, "#ffffff", size * 0.36)}</g>
+);
+const Drop: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <g transform={`scale(${s})`}>
+    <path d="M 0 -110 C 70 -30 92 20 92 52 A 92 92 0 0 1 -92 52 C -92 20 -70 -30 0 -110 Z" fill={SKY} {...line} />
+    <path d="M -50 40 Q -52 66 -30 78" fill="none" stroke="#fff" strokeWidth={12} strokeLinecap="round" />
+    <path d="M 70 -86 L 80 -62 L 104 -52 L 80 -42 L 70 -18 L 60 -42 L 36 -52 L 60 -62 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+  </g>
+);
+const Plus: React.FC = () => <g><path d="M -30 0 L 30 0 M 0 -30 L 0 30" stroke={INK} strokeWidth={34} strokeLinecap="round" /><path d="M -30 0 L 30 0 M 0 -30 L 0 30" stroke="#fff" strokeWidth={20} strokeLinecap="round" /></g>;
+const Globe: React.FC = () => (
+  <g><circle r={104} fill={SKY} {...line} />
+    <path d="M -60 -50 Q -30 -90 10 -64 Q 20 -30 -10 -20 Q -40 0 -70 -10 Z" fill="#6bb05a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+    <path d="M 20 20 Q 60 6 76 40 Q 60 86 24 70 Q 4 46 20 20 Z" fill="#6bb05a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+    <ellipse rx={104} ry={34} fill="none" stroke="#fff" strokeWidth={5} opacity={0.7} /></g>
+);
+const Cap: React.FC = () => (
+  <g><path d="M -100 30 Q -100 -70 0 -70 Q 100 -70 100 30 Z" fill="#6b7a4a" {...line} /><path d="M -112 30 L 112 30 L 98 62 L -98 62 Z" fill="#55633a" {...line} />
+    <path d="M -50 -40 Q 0 -60 50 -40" fill="none" stroke="#a3b07a" strokeWidth={9} strokeLinecap="round" /></g>
+);
+const HomeArrow: React.FC = () => (
+  <g><path d="M -110 0 L -40 -70 L 30 0 L 30 80 L -110 80 Z" fill="#efe9dc" {...line} /><rect x={-76} y={26} width={36} height={54} fill="#4a3a34" {...line} strokeWidth={7} />
+    <path d="M 40 36 L 118 36 M 92 8 L 120 36 L 92 64" fill="none" stroke={INK} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M 40 36 L 118 36 M 92 8 L 120 36 L 92 64" fill="none" stroke={GREEN} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" /></g>
+);
+const Gift: React.FC = () => (
+  <g><rect x={-90} y={-30} width={180} height={116} rx={10} fill={BLUE} {...line} /><rect x={-100} y={-62} width={200} height={40} rx={10} fill="#4a86d8" {...line} />
+    <rect x={-14} y={-62} width={28} height={148} fill={RED} stroke={INK} strokeWidth={6} />
+    <path d="M 0 -62 C -50 -120 -80 -70 -10 -62 M 0 -62 C 50 -120 80 -70 10 -62" fill="none" stroke={RED} strokeWidth={14} strokeLinecap="round" /></g>
+);
+const Handshake: React.FC = () => (
+  <g><circle r={112} fill={CREAM} stroke={INK} strokeWidth={10} />
+    <path d="M -104 -22 L -40 -22 L 10 -52 L 70 -22 L 104 -22 L 104 28 L 70 28 L 20 58 L -50 40 L -104 28 Z" fill="#f1cfae" {...line} strokeWidth={8} />
+    <rect x={-124} y={-34} width={44} height={74} rx={8} fill="#4d6b8f" {...line} strokeWidth={8} /><rect x={80} y={-34} width={44} height={74} rx={8} fill="#3f6b4f" {...line} strokeWidth={8} />
+    {[-20, 6, 32].map((x) => <path key={x} d={`M ${x} 0 L ${x + 14} 36`} stroke={INK} strokeWidth={6} strokeLinecap="round" />)}</g>
+);
+const Counter: React.FC<{ n: number }> = ({ n }) => (
+  <g><rect x={-170} y={-92} width={340} height={184} rx={30} fill={CREAM} stroke={INK} strokeWidth={10} />
+    {txt(`${Math.round(n)}`, 104, RED, 26, -34)}{txt("M", 104, INK, 26, 108)}
+    <g transform="translate(0 66) scale(0.34) rotate(-8)"><Knife open={0.2} /></g></g>
+);
+const Backpack: React.FC = () => (
+  <g>
+    <path d="M -80 -70 Q -80 -112 0 -112 Q 80 -112 80 -70 L 92 90 Q 92 118 64 118 L -64 118 Q -92 118 -92 90 Z" fill="#3f6b8f" {...line} />
+    <rect x={-58} y={20} width={116} height={70} rx={14} fill="#2f5575" stroke={INK} strokeWidth={8} />
+    <path d="M -22 -6 L 22 -6" stroke={INK} strokeWidth={10} strokeLinecap="round" />
+    <g transform="translate(-6 -34) rotate(-62) scale(0.5)"><Knife open={0} /></g>
+    <circle cx={96} cy={-86} r={44} fill={CREAM} stroke={INK} strokeWidth={9} /><g transform="translate(96 -86)">{txt("?", 70, RED, 24)}</g>
+  </g>
 );
 
 // ---------- timing ----------
-type Round = { q: number; cd: [number, number]; rev: number; end: number; icon: React.FC; warn?: number };
-const ROUNDS: Round[] = [
-  { q: W.quePasa, cd: [W.cd1, W.esta1], rev: W.esta1, end: 14.25, icon: Fuel },
-  { q: W.yEste2, cd: [W.cd2, W.esta2], rev: W.esta2, end: 20.15, icon: Oil, warn: W.grave2 },
-  { q: W.yEste3, cd: [W.cd3, W.tranquilo], rev: W.tranquilo, end: 29.3, icon: Water },
-  { q: W.denso, cd: [W.cd4, 33.53], rev: W.refri, end: 36.1, icon: Coolant, warn: W.refri + 0.25 },
-];
-const DOTS = ["#3b3742", "#93a9d8", "#eceef4", "#ffffff"];
-
 export const Overlay: React.FC = () => {
   const t = toOld(useCurrentFrame()) / FPS;
   const els: React.ReactNode[] = [];
-  // progress dots: rounds 1..4
-  if (t > 8.85 && t < 36.1) {
-    const cur = ROUNDS.findIndex((r) => t < r.end);
-    const a = clamp01((t - 8.85) / 0.25) * clamp01((36.1 - t) / 0.2);
-    els.push(<g key="dots" opacity={a}>{DOTS.map((c, i) => {
-      const done = i < cur, now = i === cur, s = now ? 1 + 0.12 * Math.sin(t * 8) : 1;
-      return <circle key={i} cx={240 + i * 80} cy={120} r={22 * s} fill={done || now ? c : "rgba(255,255,255,0.25)"} stroke={INK} strokeWidth={now ? 9 : 6} />;
-    })}</g>);
-  }
-  for (const [i, r] of ROUNDS.entries()) {
-    const ring = t < r.cd[0] ? 1 : 1 - clamp01((t - r.cd[0]) / (r.cd[1] - r.cd[0]));
-    els.push(<G key={"q" + i} s={pop(t, r.q, r.rev - 0.02)}><Bubble ring={ring} /></G>);
-    const Ic = r.icon;
-    els.push(<G key={"a" + i} s={pop(t, r.rev, r.end)}><Ic /></G>);
-    if (r.warn) els.push(<G key={"w" + i} s={0.75 * pop(t, r.warn, r.end)} x={CX + 120} y={CY + 100} rot={8 * Math.sin(t * 20) * Math.exp(-(t - r.warn) * 4)}><Warn /></G>);
-  }
-  els.push(<G key="snow" s={0.7 * pop(t, W.frio - 0.05, W.yEste3 - 0.05)}><Snow /></G>);
-  els.push(<G key="comment" s={pop(t, W.deQue, 40.5)} y={300}><Comment /></G>);
-  els.push(<G key="badge" s={pop(t, W.sigueme, 46.6)} y={300}><Badge /></G>);
-  els.push(<G key="loop" s={0.62 * pop(t, W.este - 0.2, 49.05)} x={CX} y={300}><Oil /></G>);
+  const at = (k: string, t0: number, t1: number, node: React.ReactNode, o: { x?: number; y?: number; rot?: number } = {}) => {
+    const s = pop(t, t0, t1);
+    if (s > 0.001) els.push(<G key={k} s={s} {...o}>{node}</G>);
+  };
+  const wob = (t0: number, a = 5) => (t > t0 ? a * Math.sin(t * 18) * Math.exp(-(t - t0) * 3) : 0);
+  // 1: knife (hook), museum frame
+  at("kn", 0.0, 2.15, <Knife />, { y: CY - 40 });
+  at("fr", 2.18, 5.4, <Frame />, { y: CY - 30 });
+  // 2: 1884 in Ibach
+  at("y1884", 6.0, 7.65, <Year y="1884" />, { y: CY - 20 });
+  at("ch", 8.3, 9.85, <Chalet wob={wob(8.3, 3)} />, { y: CY - 20 });
+  at("pin", 10.0, 10.85, <Pin />, { y: CY - 20 });
+  // 3: mother, neighbours
+  at("hr", 11.0, 13.55, <Heart />, { y: CY - 30 });
+  at("pp", 14.5, 15.95, <People />, { y: CY - 30 });
+  at("sc", 16.2, 17.65, <Suitcase cross />, { y: CY - 30, rot: wob(16.9, 4) });
+  // 4: 1891, army
+  at("y1891", 17.9, 19.45, <Year y="1891" />, { y: CY - 20 });
+  at("sh", 19.55, 21.3, <Shield />, { y: CY - 20 });
+  at("cr", 21.4, 22.45, <Crate />, { y: CY - 20 });
+  // 5: 1892, Solingen, losses
+  at("y1892", 22.8, 24.2, <Year y="1892" />, { y: CY - 20 });
+  at("lv", 24.3, 26.1, <Leave />, { y: CY - 20 });
+  at("tg", 26.3, 27.9, <Tag />, { y: CY - 10 });
+  at("vs", 28.0, 29.7, <Vs />, { y: CY - 20 });
+  at("cn", 29.8, 31.1, <Coins />, { y: CY - 20, rot: wob(29.8, 4) });
+  // 6: 1897 patent
+  at("y1897", 31.5, 33.0, <Year y="1897" />, { y: CY - 20 });
+  at("pt", 33.05, 35.5, <Patent />, { y: CY - 30 });
+  at("nx", 35.6, 36.95, <Shield x />, { y: CY - 20 });
+  at("ct", 37.0, 38.3, <Chart />, { y: CY - 20 });
+  at("by", 38.35, 39.35, <Buoy />, { y: CY - 20 });
+  // 7: 1909, mother dies, brand
+  at("y1909", 39.6, 40.35, <Year y="1909" />, { y: CY - 20 });
+  at("hr2", 40.4, 41.55, <Heart ribbon />, { y: CY - 30 });
+  at("bv", 41.7, 44.25, <Banner text="VICTORIA" />, { y: CY - 10 });
+  // 8: 1921, stainless
+  at("y1921", 44.5, 45.85, <Year y="1921" />, { y: CY - 20 });
+  at("dr", 45.95, 47.0, <Drop />, { y: CY - 30 });
+  at("inox", 47.05, 47.7, <Banner text="INOX" col={BLUE} w={300} />, { y: CY - 10 });
+  els.push(<g key="sum">{(() => {
+    const sA = pop(t, 47.75, 49.35);
+    return sA > 0.001 ? <G s={sA} y={CY - 10}><g transform="translate(-120 -80) scale(0.62)"><Banner text="VICTORIA" /></g><g transform="translate(0 0) scale(0.7)"><Plus /></g><g transform="translate(110 90) scale(0.68)"><Banner text="INOX" col={BLUE} w={300} /></g></G> : null;
+  })()}</g>);
+  at("vx", 49.4, 50.55, <Banner text="VICTORINOX" w={420} size={60} />, { y: CY - 10 });
+  // 9: US soldiers take them home
+  at("gl", 50.7, 52.1, <Globe />, { y: CY - 30 });
+  at("cp", 52.2, 53.95, <Cap />, { y: CY - 20 });
+  at("ho", 54.0, 55.0, <HomeArrow />, { y: CY - 20 });
+  at("gf", 55.1, 55.9, <Gift />, { y: CY - 20 });
+  // 10: 1977, MoMA
+  at("y1977", 56.1, 57.7, <Year y="1977" />, { y: CY - 20 });
+  at("fr2", 57.8, 60.65, <Frame />, { y: CY - 30 });
+  // 11: 2005, Wenger
+  at("y2005", 60.85, 61.25, <Year y="2005" />, { y: CY - 20 });
+  at("hs", 61.3, 62.4, <Handshake />, { y: CY - 20 });
+  at("wg", 62.45, 63.55, <Banner text="WENGER" col={BLUE} w={380} />, { y: CY - 10 });
+  at("sh2", 63.6, 65.55, <Shield />, { y: CY - 20 });
+  // 12: 2014, 500 M
+  at("y2014", 65.8, 67.1, <Year y="2014" />, { y: CY - 20 });
+  at("ct5", 67.6, 70.0, <Counter n={500 * easeOut(clamp01((t - 67.6) / 1.2))} />, { y: CY - 20 });
+  // 13: back to the workshop, the question
+  at("ch2", 70.1, 72.5, <Chalet wob={wob(71.8, 4)} />, { y: CY - 20 });
+  const bq = t > 72.6 ? 1 : 0;
+  if (bq) els.push(<G key="bp" s={Math.min(1, pop(t, 72.6, 200) || 1)} y={CY - 30}><Backpack /></G>);
+  void TOTAL;
   return <svg width={720} height={1280} viewBox="0 0 720 1280" style={{ position: "absolute", inset: 0 }}>{els}</svg>;
 };

@@ -1,43 +1,35 @@
 // The town street for the smoke short: sky + clouds, camera-relative sun frozen per shot (template light rig),
 // asphalt road with painted lines, kerbed pavements, painted houses (template house()), the garage, the car.
 import * as THREE from "three";
-import { Batch, boxGeo, V, lam, house, quad } from "./build";
-import { rep, ctex, cobbleHD, cloudHD } from "./paint";
+import { Batch, boxGeo, V, lam, quad, tri } from "./build";
+import { ctex, cloudHD, grassHD, rng } from "./paint";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx } from "./pool";
 import { stage } from "./cast2";
-import { buildCar, Car } from "./car";
-import { FPS, SHOTS, camAt, carState, ShotDef, GARAGE } from "./story";
+import { FPS, SHOTS, camAt, ShotDef, STATION, GY } from "./story";
 
 const discTex = () => ctex("sunDisc", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
-const asphalt = () => ctex("asphalt", 1024, 1024, (g, r) => {
-  g.fillStyle = "#77737c"; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 2600; i++) { const v = 100 + Math.floor(r() * 40); g.fillStyle = `rgba(${v},${v - 4},${v + 6},0.35)`; g.fillRect(r() * 1024, r() * 1024, 2 + r() * 5, 2 + r() * 5); }
-  for (let i = 0; i < 14; i++) { g.strokeStyle = "rgba(60,58,66,0.35)"; g.lineWidth = 2 + r() * 3; g.beginPath(); let x = r() * 1024, y = r() * 1024; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 120; y += (r() - 0.5) * 120; g.lineTo(x, y); } g.stroke(); }
+const flagTex = () => ctex("swissFlag", 256, 256, (g) => {
+  g.fillStyle = "#d8261f"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#ffffff"; g.fillRect(104, 52, 48, 152); g.fillRect(52, 104, 152, 48);
 });
-const garageSign = () => ctex("garageSign", 512, 256, (g) => {
-  g.fillStyle = "#f4efe2"; g.fillRect(0, 0, 512, 256);
-  g.strokeStyle = "#241726"; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242);
-  g.save(); g.translate(256, 128); g.rotate(-0.7);
-  g.fillStyle = "#d8443a"; g.fillRect(-14, -80, 28, 150);
-  g.beginPath(); g.arc(0, -88, 40, 0, 7); g.fill();
-  g.fillStyle = "#f4efe2"; g.fillRect(-13, -140, 26, 54);
-  g.fillStyle = "#d8443a"; g.beginPath(); g.arc(0, 74, 26, 0, 7); g.fill();
+const signTex = () => ctex("knifeSign", 256, 256, (g) => {
+  g.fillStyle = "#f4efe2"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "#3a2a22"; g.lineWidth = 14; g.strokeRect(7, 7, 242, 242);
+  g.save(); g.translate(128, 128); g.rotate(-0.5);
+  g.fillStyle = "#c9d0d8"; g.strokeStyle = "#241726"; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(-86, -10); g.lineTo(40, -10); g.quadraticCurveTo(86, -6, 92, 12); g.lineTo(-86, 12); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#d8261f"; g.beginPath(); g.roundRect(-110, 6, 130, 44, 18); g.fill(); g.stroke();
   g.restore();
-});
-const shutterTex = () => ctex("shutter", 512, 512, (g) => {
-  g.fillStyle = "#2a2b36"; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = "#3a3c4a"; for (let y = 0; y < 512; y += 64) g.fillRect(0, y, 512, 28);
 });
 
 export class World {
   root = new THREE.Group();
-  car: Car;
   private pool = new Pool();
   private actors: Actor[] = [];
   private fxs: Fx[] = [];
@@ -76,50 +68,106 @@ export class World {
       const w = 120 + (i % 4) * 30; m.position.set(Math.cos(a) * d, 90 + (i % 4) * 34, Math.sin(a) * d); m.scale.set(w, w / 2, 1);
       m.layers.set(NOINK); this.clouds.push(m); R.add(m);
     }
-    // ---- street ----
-    const b = new Batch();
-    const road = lam("asphalt", () => ({ map: rep(asphalt(), 40, 2) }));
-    const pave = lam("pave", () => ({ map: cobbleHD() }));
-    const kerb = lam("kerb", () => ({ color: "#d9d2c4" }));
-    const grassM = lam("grassFlat", () => ({ color: "#6aab4f" }));
-    const lineM = lam("roadLine", () => ({ color: "#f3efe4" }));
-    b.add(quad(V(-120, 0, 4), V(120, 0, 4), V(120, 0, -4), V(-120, 0, -4), 40, 2), road);
-    for (let x = -118; x < 118; x += 6) b.add(quad(V(x, 0.006, 0.08), V(x + 3, 0.006, 0.08), V(x + 3, 0.006, -0.08), V(x, 0.006, -0.08)), lineM);
-    for (const s of [-1, 1]) {
-      const z0 = s * 4, z1 = s * 7.5;
-      b.add(s < 0 ? quad(V(-120, 0.14, z1), V(120, 0.14, z1), V(120, 0.14, z0), V(-120, 0.14, z0), 60, 2) : quad(V(-120, 0.14, z0), V(120, 0.14, z0), V(120, 0.14, z1), V(-120, 0.14, z1), 60, 2), pave);
-      b.add(boxGeo(V(-120, 0, s < 0 ? -4.18 : 4), V(120, 0.15, s < 0 ? -4 : 4.18)), kerb);
-      b.add(s < 0 ? quad(V(-400, 0.1, -400), V(400, 0.1, -400), V(400, 0.1, -7.5), V(-400, 0.1, -7.5), 1, 1) : quad(V(-400, 0.1, 7.5), V(400, 0.1, 7.5), V(400, 0.1, 400), V(-400, 0.1, 400), 1, 1), grassM);
+    this.buildValley();
+  }
+
+  private buildValley() {
+    const R = this.root, b = new Batch(), bm = new Batch();
+    const rnd = rng(7);
+    const U = (a: number, c: number) => a + (c - a) * rnd();
+    const M = (k: string, c: string) => lam(k, () => ({ color: c }));
+    const grassM = lam("alpGrass", () => ({ map: grassHD() }));
+    const road = M("alpRoad", "#cfc9bc"), roadEdge = M("alpRoadEdge", "#a9a496");
+    const rock = M("alpRock", "#7f8da6"), rockD = M("alpRockD", "#65738f"), snow = M("alpSnow", "#f5f9fd");
+    const hillA = M("alpHillA", "#5d9a50"), hillB = M("alpHillB", "#4a8749");
+    const pineM = M("alpPine", "#2f6b47"), pineM2 = M("alpPine2", "#3a7c52"), trunk = M("alpTrunk", "#5a4034");
+    const lake = M("alpLake", "#58a0d4");
+    const wood = M("alpWood", "#6b5a52"), woodD = M("alpWoodD", "#4d4039"), plaster = M("alpPlaster", "#efe9dc");
+    const roofM = M("alpRoof", "#55525c"), glass = M("alpGlass", "#3a5a86"), frame = M("alpFrame", "#f4f1e8");
+    const shut = M("alpShut", "#3f7a52"), shutR = M("alpShutR", "#c8403a"), flowerR = M("alpFlowR", "#d8443a"), stone = M("alpStone", "#9a9ca4");
+    const door = M("alpDoor", "#4a3a34"), fenceM = M("alpFence", "#8a6a54"), poleM = M("alpPole", "#d9d4c6");
+    const flagM = lam("alpFlag", () => ({ map: flagTex() }));
+    const signM = lam("alpSign", () => ({ map: signTex() }));
+    const X0 = -120, X1 = 620;
+    // ground, lake, gravel road
+    b.add(quad(V(X0, GY, 160), V(X1, GY, 160), V(X1, GY, -400), V(X0, GY, -400), 90, 60), grassM);
+    b.add(quad(V(X0, 0.02, -60), V(X1, 0.02, -60), V(X1, 0.02, -118), V(X0, 0.02, -118), 1, 1), lake);
+    b.add(quad(V(X0, 0.03, 3.4), V(X1, 0.03, 3.4), V(X1, 0.03, -3.0), V(X0, 0.03, -3.0), 1, 1), road);
+    b.add(quad(V(X0, 0.035, 3.4), V(X1, 0.035, 3.4), V(X1, 0.035, 3.1), V(X0, 0.035, 3.1), 1, 1), roadEdge);
+    b.add(quad(V(X0, 0.035, -2.7), V(X1, 0.035, -2.7), V(X1, 0.035, -3.0), V(X0, 0.035, -3.0), 1, 1), roadEdge);
+    const cone = (m: THREE.Material, x: number, y: number, z: number, r: number, h: number, seg = 7, rot = 0, tgt: Batch = b) =>
+      tgt.add(new THREE.ConeGeometry(r, h, seg), m, new THREE.Matrix4().makeRotationY(rot).setPosition(x, y + h / 2, z));
+    // alps: far ridge of rocky peaks with snow caps, then green foothills
+    for (let x = X0 - 60; x < X1 + 60; x += U(34, 52)) {
+      const h = U(70, 125), r = h * U(0.78, 1.0), z = U(-250, -205), rot = U(0, 3);
+      cone(rnd() < 0.5 ? rock : rockD, x, 0, z, r, h, 6, rot, bm);
+      cone(snow, x, h * 0.575, z, r * 0.4275 * 1.08, h * 0.425 * 1.04, 6, rot, bm);
     }
-    // houses both sides (fronts on the pavement edge), gap for the garage at x ~ 30 on the +z side
-    let si = 0;
-    for (const s of [-1, 1]) {
-      let x = -26;
-      while (x < 50) {
-        const w = [7, 9, 8][si % 3], h = [7, 8.4, 9.8][(si * 2) % 3];
-        const cx = x + w / 2;
-        if (!(s > 0 && cx > GARAGE[0] - 9 && cx < GARAGE[0] + 9)) house(b, cx, s * (7.6 + 4), s < 0 ? 0 : Math.PI, w, 8, h, si % 8, 0.14);
-        x += w + 0.3; si++;
+    for (let x = X0 - 40; x < X1 + 40; x += U(26, 40)) {
+      const h = U(40, 70), r = h * U(0.9, 1.2), z = U(-180, -150), rot = U(0, 3);
+      cone(rockD, x, 0, z, r, h, 6, rot, bm);
+      if (h > 52) cone(snow, x, h * 0.715, z, r * 0.285 * 1.08, h * 0.285 * 1.04, 6, rot, bm);
+    }
+    for (let x = X0 - 40; x < X1 + 40; x += U(30, 44)) {
+      const s = U(20, 34), z = U(-135, -118);
+      bm.add(new THREE.SphereGeometry(1, 14, 8), rnd() < 0.5 ? hillA : hillB, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion(), V(s * 1.6, s * 0.7, s)));
+    }
+    // pines (meadow edges, hillsides)
+    const pine = (x: number, z: number, s: number) => {
+      b.add(boxGeo(V(x - 0.12 * s, 0, z - 0.12 * s), V(x + 0.12 * s, 0.9 * s, z + 0.12 * s)), trunk);
+      cone(pineM, x, 0.7 * s, z, 1.25 * s, 2.4 * s, 7);
+      cone(pineM2, x, 2.1 * s, z, 0.95 * s, 2.1 * s, 7);
+      cone(pineM, x, 3.4 * s, z, 0.62 * s, 1.8 * s, 7);
+    };
+    for (let i = 0; i < 260; i++) { const x = U(X0, X1), z = U(-30, -118); if (z > -52 && z < -45) continue; pine(x, z, U(1.4, 2.6)); }
+    for (let i = 0; i < 70; i++) pine(U(X0, X1), U(-8.5, -5.0), U(0.9, 1.5));
+    // fence along the road
+    for (let x = X0; x < X1; x += 2.2) b.add(boxGeo(V(x - 0.07, 0, -4.0), V(x + 0.07, 1.0, -3.86)), fenceM);
+    b.add(boxGeo(V(X0, 0.62, -4.0), V(X1, 0.7, -3.9)), fenceM);
+    b.add(boxGeo(V(X0, 0.88, -4.0), V(X1, 0.96, -3.9)), fenceM);
+    // chalets
+    const chalet = (cx: number, cz: number, yaw: number, w: number, d: number, big = false) => {
+      const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(cx, 0, cz), hw = w / 2, hd = d / 2, h1 = 1.4, h2 = big ? 4.1 : 3.4;
+      b.add(boxGeo(V(-hw, 0, -hd), V(hw, h1, hd)), plaster, m);
+      b.add(boxGeo(V(-hw, h1, -hd), V(hw, h2, hd)), wood, m);
+      for (let y = h1 + 0.5; y < h2; y += 0.5) b.add(boxGeo(V(-hw - 0.03, y, -hd - 0.03), V(hw + 0.03, y + 0.05, hd + 0.03)), woodD, m);
+      const rh = d * 0.28, o = 1.0;
+      b.add(tri(V(-hw, h2, hd), V(hw, h2, hd), V(0, h2 + rh, hd)), wood, m);
+      b.add(tri(V(hw, h2, -hd), V(-hw, h2, -hd), V(0, h2 + rh, -hd)), wood, m);
+      b.add(quad(V(-hw - o, h2 - 0.2, hd + o), V(hw + o, h2 - 0.2, hd + o), V(hw + o, h2 + rh + 0.1, 0), V(-hw - o, h2 + rh + 0.1, 0), 1, 1), roofM, m);
+      b.add(quad(V(hw + o, h2 - 0.2, -hd - o), V(-hw - o, h2 - 0.2, -hd - o), V(-hw - o, h2 + rh + 0.1, 0), V(hw + o, h2 + rh + 0.1, 0), 1, 1), roofM, m);
+      b.add(boxGeo(V(hw * 0.45, h2, -hd * 0.3), V(hw * 0.45 + 0.7, h2 + rh + 1.3, -hd * 0.3 + 0.7)), stone, m);
+      const n = Math.max(2, Math.round(w / 2.6));
+      for (let i = 0; i < n; i++) {
+        const wx = -hw + (w * (i + 0.5)) / n;
+        for (const [wy, upper] of [[h1 + 0.75, true], [0.3, false]] as const) {
+          if (!upper && (i === Math.floor(n / 2))) continue;
+          const y0 = upper ? wy : h1 - 1.05, y1 = y0 + 0.95;
+          b.add(boxGeo(V(wx - 0.5, y0 - 0.06, hd), V(wx + 0.5, y1 + 0.06, hd + 0.06)), frame, m);
+          b.add(boxGeo(V(wx - 0.42, y0, hd + 0.06), V(wx + 0.42, y1, hd + 0.1)), glass, m);
+          b.add(boxGeo(V(wx - 0.86, y0, hd + 0.02), V(wx - 0.54, y1, hd + 0.07)), (i + (upper ? 1 : 0)) % 2 ? shut : shutR, m);
+          b.add(boxGeo(V(wx + 0.54, y0, hd + 0.02), V(wx + 0.86, y1, hd + 0.07)), (i + (upper ? 1 : 0)) % 2 ? shut : shutR, m);
+          if (upper) b.add(boxGeo(V(wx - 0.55, y0 - 0.28, hd + 0.06), V(wx + 0.55, y0 - 0.02, hd + 0.4)), flowerR, m);
+        }
       }
+      b.add(boxGeo(V(-0.55, 0, hd), V(0.55, 1.95, hd + 0.08)), door, m);
+      b.add(boxGeo(V(-hw - 0.2, h1 + 0.02, hd), V(hw + 0.2, h1 + 0.12, hd + 1.1)), woodD, m); // balcony floor
+      b.add(boxGeo(V(-hw - 0.2, h1 + 0.9, hd + 1.0), V(hw + 0.2, h1 + 1.0, hd + 1.1)), woodD, m);
+      for (let x = -hw; x <= hw; x += 0.6) b.add(boxGeo(V(x - 0.03, h1 + 0.12, hd + 1.02), V(x + 0.03, h1 + 0.9, hd + 1.08)), woodD, m);
+    };
+    for (let x = -50; x < 560; x += U(15, 21)) chalet(x + U(-3, 3), U(-22, -10), U(-0.22, 0.22), U(6.8, 9), U(5.6, 7));
+    chalet(STATION(2) + 4.5, -9.5, 0, 10.5, 7.5, true);                // Karl's workshop (shot 2 backdrop)
+    b.add(boxGeo(V(STATION(2) + 1.15, 1.6, -5.8), V(STATION(2) + 1.25, 3.0, -5.7)), poleM); // sign post
+    b.add(quad(V(STATION(2) + 0.6, 1.9, -5.7), V(STATION(2) + 1.8, 1.9, -5.7), V(STATION(2) + 1.8, 3.0, -5.7), V(STATION(2) + 0.6, 3.0, -5.7), 1, 1), signM);
+    // Swiss flags
+    for (const st of [3, 4, 6, 8, 11]) {
+      const fx = STATION(st) + 3.4, fz = -5.4;
+      b.add(boxGeo(V(fx - 0.06, 0, fz - 0.06), V(fx + 0.06, 6.2, fz + 0.06)), poleM);
+      b.add(quad(V(fx + 0.06, 4.2, fz), V(fx + 2.1, 4.2, fz), V(fx + 2.1, 6.1, fz), V(fx + 0.06, 6.1, fz), 1, 1), flagM);
+      b.add(quad(V(fx + 2.1, 4.2, fz - 0.01), V(fx + 0.06, 4.2, fz - 0.01), V(fx + 0.06, 6.1, fz - 0.01), V(fx + 2.1, 6.1, fz - 0.01), 1, 1), flagM);
     }
-    // garage: low wide block, dark open door with a half-raised shutter, sign with a wrench
-    const gx = GARAGE[0], gz = GARAGE[2] + 0.1;
-    const gw = lam("garageWall", () => ({ color: "#e9e2d2" })), gTrim = lam("garageTrim", () => ({ color: "#2f5fa8" })), gIn = lam("garageIn", () => ({ color: "#1c1d26" }));
-    b.add(boxGeo(V(gx - 8, 0.1, gz), V(gx - 2.4, 5.2, gz + 10)), gw);
-    b.add(boxGeo(V(gx + 2.4, 0.1, gz), V(gx + 8, 5.2, gz + 10)), gw);
-    b.add(boxGeo(V(gx - 2.4, 3.6, gz), V(gx + 2.4, 5.2, gz + 10)), gw);
-    b.add(boxGeo(V(gx - 8.2, 5.2, gz - 0.2), V(gx + 8.2, 5.6, gz + 10.2), 0, true), gTrim);
-    b.add(boxGeo(V(gx - 2.4, 0.1, gz + 3.5), V(gx + 2.4, 3.6, gz + 3.7)), gIn); // dark back wall inside
-    b.add(boxGeo(V(gx - 2.4, 0.11, gz), V(gx + 2.4, 0.13, gz + 3.5)), gIn);
     b.build(R);
-    const shutter = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.0), twoTone(new THREE.MeshLambertMaterial({ map: shutterTex() })));
-    shutter.position.set(gx, 3.1, gz + 0.05); shutter.rotation.y = Math.PI; shutter.castShadow = true; shutter.receiveShadow = true; R.add(shutter);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: garageSign(), color: new THREE.Color(0.92, 0.92, 0.92) }));
-    sign.position.set(gx, 4.4, gz - 0.02); sign.rotation.y = Math.PI; R.add(sign);
-    for (const dx of [-2.55, 2.55]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.3), gTrim); post.position.set(gx + dx, 1.85, gz - 0.05); post.castShadow = true; R.add(post); }
-    // ---- the car ----
-    this.car = buildCar("#e8743b");
-    R.add(this.car.root);
+    const far = new THREE.Group(); bm.build(far, false); far.traverse((o) => { o.layers.set(NOINK); (o as THREE.Mesh).receiveShadow = false; (o as THREE.Mesh).castShadow = false; }); R.add(far);
   }
 
   private shotSun(id: number, s: ShotDef, L: LightPreset) {
@@ -169,20 +217,6 @@ export class World {
       const m = this.clouds[i]; m.lookAt(cam.position.x, m.position.y, cam.position.z);
       (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[s.light][i % 4];
     }
-    // ---- car ----
-    const cs = carState(id, t), car = this.car;
-    car.root.visible = cs.visible;
-    car.root.position.set(cs.x, 0, cs.z); car.root.rotation.y = cs.yaw; car.body.color.set(id === 9 ? "#3f78c4" : "#e8743b");
-    car.wheels.forEach((w) => { w.rotation.z = cs.spin; });
-    car.tyres.forEach((tg, i) => {
-      const k = i === 3 ? cs.squash : 0; // the low tyre: rear passenger side
-      tg.scale.set(1 + 0.09 * k, 1 - 0.2 * k, 1 + 0.1 * k); tg.position.y = -0.064 * k;
-    });
-    car.door.rotation.y = -cs.door;
-    car.tpms.color.setRGB(3.2, 1.9, 0.25).multiplyScalar(cs.icon);
-    car.wrench.color.setRGB(3.2, 1.9, 0.25).multiplyScalar(cs.wrench);
-    car.icons[0].visible = cs.icon > 0.01; car.icons[1].visible = cs.wrench > 0.01;
-    car.screen.map = car.screenTex[cs.screen];
     // ---- cast + effects ----
     const st = stage(id, t);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
