@@ -14,4 +14,4 @@ Notas:
 - 2026-12-21: historia de Victorinox (src/v): valle de Ibach, paleta fría sin naranjas, Karl Elsener y su madre Victoria; 13 tomas, 2239 fotogramas, voz ElevenLabs tempo 1.25, música alpina sintetizada. Canal Kastey, la sube David a mano.
 - 2026-12-21: qué ver en Asturias (src/ast): 10 tomas, 1927 fotogramas, voz ElevenLabs tempo 1.15, música celta asturiana sintetizada. Canal Rinconeros, la sube David a mano.
 | 2026-12-22 | short zen budismo (src/zen), 2550 frames | David lo sube a mano |
-| 2026-12-22 | meditacion-guiada | 175.7 s, 5271 frames | manual ancestral, voz Alejandro | pendiente render |
+- 2026-12-22: meditación guiada budista (src/zen2): manual ancestral, 175,7 s, 5271 fotogramas, voz ElevenLabs Alejandro más grave, música budista sintetizada. David lo sube a mano.

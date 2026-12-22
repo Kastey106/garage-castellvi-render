@@ -356,7 +356,7 @@ const Chapter: React.FC<{ t: number }> = ({ t }) => (
   })}</g>
 );
 const Cover: React.FC<{ t: number }> = ({ t }) => {
-  const a = seg(t, 0.8, 1.6) * (1 - seg(t, 6.6, 7.8)); if (a <= 0) return null;
+  const a = seg(t, 0.8, 1.6) * (1 - seg(t, 3.5, 4.2)); if (a <= 0) return null;
   return (
     <g opacity={a} transform={`translate(${W / 2} 250)`}>
       <rect x={-310} y={-120} width={620} height={290} rx={26} fill={C.navy} opacity={0.84} stroke={C.gold} strokeWidth={5} />
