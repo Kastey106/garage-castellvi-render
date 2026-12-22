@@ -320,14 +320,22 @@ const CARDS: Card[] = [
 const CardView: React.FC<{ c: Card; t: number }> = ({ c, t }) => {
   const a = clamp((t - c.t0) / 0.5) * clamp((c.t1 - t) / 0.5);
   if (a <= 0) return null;
-  const rise = (1 - ease((t - c.t0) / 0.6)) * 14, size = c.kind === "word" ? 56 : 36;
-  const w = c.text.length * size * 0.66 + 70, y = 300;
+  const rise = (1 - ease((t - c.t0) / 0.6)) * 14;
+  const base = c.kind === "word" ? 56 : 36, ls0 = c.kind === "word" ? 6 : 3;
+  const { size, ls, w } = fit(c.text, base, ls0, 560);
+  const bw = w + 70, y = 300;
   return (
     <g opacity={a} transform={`translate(${W / 2} ${y + rise})`}>
-      <rect x={-w / 2} y={-size * 0.95} width={w} height={size * 1.5} rx={size * 0.75} fill={C.navy} opacity={0.66} stroke={C.gold} strokeOpacity={0.8} strokeWidth={2} />
-      <text x={0} y={size * 0.25} textAnchor="middle" fontFamily={FONT} fontSize={size} letterSpacing={c.kind === "word" ? 6 : 3} fill={C.lgold} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={4}>{c.text}</text>
+      <rect x={-bw / 2} y={-size * 0.95} width={bw} height={size * 1.5} rx={size * 0.75} fill={C.navy} opacity={0.66} stroke={C.gold} strokeOpacity={0.8} strokeWidth={2} />
+      <text x={ls / 2} y={size * 0.25} textAnchor="middle" fontFamily={FONT} fontSize={size} letterSpacing={ls} fill={C.lgold} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={4}>{c.text}</text>
     </g>
   );
+};
+/** ajusta el tamaño para que el texto quepa en maxW (DejaVu Serif ≈ 0.74 em por letra mayúscula) */
+const fit = (text: string, size: number, ls: number, maxW: number) => {
+  const w = text.length * (0.74 * size + ls);
+  const k = w > maxW ? maxW / w : 1;
+  return { size: size * k, ls: ls * k, w: text.length * (0.74 * size * k + ls * k) };
 };
 const COUNT_CARDS = ["1", "2", "3", "4", "5"];
 const CountNum: React.FC<{ t: number }> = ({ t }) => {
@@ -349,8 +357,8 @@ const Chapter: React.FC<{ t: number }> = ({ t }) => (
       <g key={i} opacity={a} transform={`translate(${W / 2} ${176 - (1 - a) * 10})`}>
         <rect x={-290} y={-74} width={580} height={150} rx={20} fill={C.navy} opacity={0.82} stroke={C.gold} strokeWidth={4} />
         <rect x={-276} y={-60} width={552} height={122} rx={12} fill="none" stroke={C.gold} strokeWidth={1.6} opacity={0.7} />
-        <text x={0} y={-16} textAnchor="middle" fontFamily={FONT} fontSize={30} letterSpacing={9} fill={C.gold}>{a1}</text>
-        <text x={0} y={40} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={a2.length > 14 ? 44 : 54} letterSpacing={4} fill={C.lgold}>{a2}</text>
+        <text x={4.5} y={-16} textAnchor="middle" fontFamily={FONT} fontSize={30} letterSpacing={9} fill={C.gold}>{a1}</text>
+        <text x={fit(a2, 54, 4, 470).ls / 2} y={40} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={fit(a2, 54, 4, 470).size} letterSpacing={fit(a2, 54, 4, 470).ls} fill={C.lgold}>{a2}</text>
       </g>
     );
   })}</g>
@@ -361,9 +369,9 @@ const Cover: React.FC<{ t: number }> = ({ t }) => {
     <g opacity={a} transform={`translate(${W / 2} 250)`}>
       <rect x={-310} y={-120} width={620} height={290} rx={26} fill={C.navy} opacity={0.84} stroke={C.gold} strokeWidth={5} />
       <rect x={-294} y={-104} width={588} height={258} rx={16} fill="none" stroke={C.gold} strokeWidth={1.8} opacity={0.75} />
-      <text x={0} y={-48} textAnchor="middle" fontFamily={FONT} fontSize={32} letterSpacing={10} fill={C.gold}>MANUAL ANCESTRAL</text>
-      <text x={0} y={30} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} letterSpacing={3} fill={C.lgold}>MEDITACIÓN</text>
-      <text x={0} y={92} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} letterSpacing={3} fill={C.lgold}>GUIADA</text>
+      <text x={5} y={-48} textAnchor="middle" fontFamily={FONT} fontSize={32} letterSpacing={10} fill={C.gold}>MANUAL ANCESTRAL</text>
+      <text x={1.5} y={30} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} letterSpacing={3} fill={C.lgold}>MEDITACIÓN</text>
+      <text x={1.5} y={92} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} letterSpacing={3} fill={C.lgold}>GUIADA</text>
       <path d="M-120,124 h240" stroke={C.gold} strokeWidth={2.5} />
       <circle cx={0} cy={124} r={7} fill={C.gold} />
     </g>
@@ -389,13 +397,13 @@ const Follow: React.FC<{ t: number }> = ({ t }) => {
       <g transform={`translate(${W / 2} 220) scale(${(0.9 + 0.1 * ease((t - 160) / 0.6)) * pop})`}>
         <Lotus x={0} y={-62} s={0.8} f={t * 30} />
         <rect x={-190} y={-12} width={380} height={96} rx={48} fill={done ? C.pale : C.gold} stroke={C.navy} strokeWidth={4} />
-        <text x={0} y={52} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={38} letterSpacing={2} fill={C.navy}>{done ? "✓ SIGUIENDO" : "+ SÍGUEME"}</text>
+        <text x={1} y={52} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={38} letterSpacing={2} fill={C.navy}>{done ? "✓ SIGUIENDO" : "+ SÍGUEME"}</text>
       </g>
-      {topics.map(([s, tt], i) => <text key={s} x={W / 2} y={380 + i * 46} textAnchor="middle" fontFamily={FONT} fontSize={34} letterSpacing={8} fill={C.lgold} opacity={seg(t, tt, tt + 0.5)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>{s}</text>)}
-      <text x={W / 2} y={620} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={36} letterSpacing={3} fill={C.lgold} opacity={seg(t, 165.7, 166.5) * (1 - seg(t, 169.4, 169.9))} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>MUCHA SABIDURÍA</text>
-      <text x={W / 2} y={668} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={36} letterSpacing={3} fill={C.lgold} opacity={seg(t, 166.4, 167.2) * (1 - seg(t, 169.4, 169.9))} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>PARA DESPERTAR</text>
-      <text x={W / 2} y={620} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={34} letterSpacing={3} fill={C.lgold} opacity={seg(t, 169.7, 170.4)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>GRACIAS POR MEDITAR</text>
-      <text x={W / 2} y={668} textAnchor="middle" fontFamily={FONT} fontSize={34} letterSpacing={3} fill={C.lgold} opacity={seg(t, 172.0, 172.7)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>QUE ESTÉS EN PAZ</text>
+      {topics.map(([s, tt], i) => <text key={s} x={W / 2 + 4} y={380 + i * 46} textAnchor="middle" fontFamily={FONT} fontSize={34} letterSpacing={8} fill={C.lgold} opacity={seg(t, tt, tt + 0.5)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>{s}</text>)}
+      <text x={W / 2 + 1.5} y={620} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={36} letterSpacing={3} fill={C.lgold} opacity={seg(t, 165.7, 166.5) * (1 - seg(t, 169.4, 169.9))} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>MUCHA SABIDURÍA</text>
+      <text x={W / 2 + 1.5} y={668} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={36} letterSpacing={3} fill={C.lgold} opacity={seg(t, 166.4, 167.2) * (1 - seg(t, 169.4, 169.9))} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>PARA DESPERTAR</text>
+      <text x={W / 2 + 1.5} y={620} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={34} letterSpacing={3} fill={C.lgold} opacity={seg(t, 169.7, 170.4)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>GRACIAS POR MEDITAR</text>
+      <text x={W / 2 + 1.5} y={668} textAnchor="middle" fontFamily={FONT} fontSize={34} letterSpacing={3} fill={C.lgold} opacity={seg(t, 172.0, 172.7)} style={{ paintOrder: "stroke" }} stroke={C.navy} strokeWidth={5}>QUE ESTÉS EN PAZ</text>
     </g>
   );
 };

@@ -246,6 +246,6 @@ export const Thought: React.FC<{ x: number; y: number; s?: number; opacity?: num
   <g transform={`translate(${x} ${y}) scale(${s})`} opacity={opacity}>
     <ellipse cx={0} cy={0} rx={62} ry={38} fill="#eaf2ff" stroke={C.indigo} strokeWidth={3} />
     <circle cx={-48} cy={46} r={9} fill="#eaf2ff" stroke={C.indigo} strokeWidth={2.4} /><circle cx={-64} cy={64} r={5} fill="#eaf2ff" stroke={C.indigo} strokeWidth={2} />
-    <text x={0} y={10} textAnchor="middle" fontFamily={FONT} fontSize={30} fontWeight={700} fill={C.indigo}>{label}</text>
+    <text x={0} y={10} textAnchor="middle" fontFamily={FONT} fontSize={label.length > 3 ? 22 : 30} fontWeight={700} fill={C.indigo}>{label}</text>
   </g>
 );
