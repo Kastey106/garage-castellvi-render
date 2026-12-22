@@ -13,3 +13,4 @@ Notas:
 - 2026-12-20: auditoría ferroviaria (src/t): estación con tren, Marta y el técnico Raúl; 13 tomas, 1964 fotogramas, voz ElevenLabs a tempo 1.15. Canal Kastey, la sube David a mano.
 - 2026-12-21: historia de Victorinox (src/v): valle de Ibach, paleta fría sin naranjas, Karl Elsener y su madre Victoria; 13 tomas, 2239 fotogramas, voz ElevenLabs tempo 1.25, música alpina sintetizada. Canal Kastey, la sube David a mano.
 - 2026-12-21: qué ver en Asturias (src/ast): 10 tomas, 1927 fotogramas, voz ElevenLabs tempo 1.15, música celta asturiana sintetizada. Canal Rinconeros, la sube David a mano.
+| 2026-12-22 | short zen budismo (src/zen), 2550 frames | David lo sube a mano |
