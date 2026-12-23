@@ -1,4 +1,4 @@
-# ¿Qué es realmente el Nirvana? (short, 47,9 s, voz XTTS-v2 Dionisio)
+# ¿Qué es realmente el Nirvana? (short, 71,3 s, voz XTTS-v2 Dionisio)
 0. ¿Qué es realmente el Nirvana? No es un paraíso en las nubes... y tampoco es la nada absoluta.
 1. La palabra significa apagar, como se apaga una llama. Pero en la India de Buda, un fuego apagado no era destrucción. Era un fuego que se libera, porque suelta su combustible.
 2. Lo que se apaga, según la tradición, son tres fuegos: la codicia, el odio, y la ignorancia.

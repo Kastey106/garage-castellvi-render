@@ -6,9 +6,17 @@ import { Ground } from "./figs";
 import { Candle, Flame, Hourglass, Smoke, SkyPalace } from "./figs6";
 
 export const FPS = 30;
-export const SHORT_FRAMES = 1437; // 47.9 s
-export const STARTS = [0, 6.6, 15.1, 20.6, 26.6, 33.1, 39.7, 47.9];
-const XF = 12, END = 47.9;
+const OLD = [0, 0.8, 6.18, 7.18, 14.703, 15.703, 20.199, 21.199, 26.147, 27.147, 32.566, 33.666, 38.946, 40.246, 45.372, 47.9], NEW = [0, 0.8, 9.485, 10.485, 22.636, 23.636, 30.902, 31.902, 39.891, 40.891, 49.641, 50.741, 59.269, 60.569, 68.845, 71.373];
+const warp = (t: number, A: number[], B: number[]) => {
+  if (t <= A[0]) return B[0];
+  for (let i = 1; i < A.length; i++) if (t <= A[i]) return B[i - 1] + ((t - A[i - 1]) / (A[i] - A[i - 1])) * (B[i] - B[i - 1]);
+  return B[B.length - 1] + (t - A[A.length - 1]);
+};
+const fwd = (t: number) => warp(t, OLD, NEW), inv = (t: number) => warp(t, NEW, OLD);
+const END = NEW[NEW.length - 1];
+export const SHORT_FRAMES = Math.round(END * FPS);
+export const STARTS = [0, 6.6, 15.1, 20.6, 26.6, 33.1, 39.7, 47.9].map(fwd);
+const XF = 12;
 type SP = { f: number; n: number; t: number };
 const Lay: React.FC<{ p: number; d: number; pan?: number; children: React.ReactNode }> = ({ p, d, pan = 90, children }) => <g transform={`translate(${(0.5 - p) * pan * d} 0)`}>{children}</g>;
 const Cam: React.FC<{ p: number; z0?: number; z1?: number; cy?: number; children: React.ReactNode }> = ({ p, z0 = 1, z1 = 1.06, cy = 700, children }) => {
@@ -258,7 +266,7 @@ const Follow: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const Short: React.FC = () => {
-  const frame = useCurrentFrame(), t = frame / FPS;
+  const frame = useCurrentFrame(), tr = frame / FPS, t = inv(tr);
   const startF = (i: number) => Math.round(STARTS[i] * FPS), len = (i: number) => startF(i + 1) - startF(i);
   let cur = 0; for (let i = 0; i < SCENES.length; i++) if (frame >= startF(i)) cur = i;
   const layers: number[] = [cur];
@@ -276,8 +284,8 @@ export const Short: React.FC = () => {
         {CARDS.map((c, i) => <CardView key={i} c={c} t={t} />)}
         <Follow t={t} />
         <Frame />
-        <rect x={-100} y={-100} width={W + 200} height={H + 200} fill={C.ink} opacity={seg(t, END - 1.2, END)} />
-        <rect x={-100} y={-100} width={W + 200} height={H + 200} fill={C.ink} opacity={1 - seg(t, 0, 0.8)} />
+        <rect x={-100} y={-100} width={W + 200} height={H + 200} fill={C.ink} opacity={seg(tr, END - 1.2, END)} />
+        <rect x={-100} y={-100} width={W + 200} height={H + 200} fill={C.ink} opacity={1 - seg(tr, 0, 0.8)} />
       </svg>
     </AbsoluteFill>
   );
