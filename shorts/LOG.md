@@ -18,3 +18,4 @@ Notas:
 - 2026-12-23: ¿Quién fue Siddharta Gautama? (src/zen3), 119,2 s, 3576 fotogramas. David lo sube a mano.
 - 2026-12-23: Si Buda viviera hoy (src/zen4), 120,1 s, 3604 fotogramas. David lo sube a mano.
 - 2026-12-23: Los cuatro encuentros (src/zen5), 65,3 s, 1959 fotogramas. David lo sube a mano.
+- 2026-12-23 ¿Qué es el Nirvana? (src/zen6, voz XTTS Dionisio) 1437 fotogramas
