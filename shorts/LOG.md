@@ -15,3 +15,4 @@ Notas:
 - 2026-12-21: qué ver en Asturias (src/ast): 10 tomas, 1927 fotogramas, voz ElevenLabs tempo 1.15, música celta asturiana sintetizada. Canal Rinconeros, la sube David a mano.
 | 2026-12-22 | short zen budismo (src/zen), 2550 frames | David lo sube a mano |
 - 2026-12-22: meditación guiada budista (src/zen2): manual ancestral, 175,7 s, 5271 fotogramas, voz ElevenLabs Alejandro más grave, música budista sintetizada. David lo sube a mano.
+- 2026-12-23: ¿Quién fue Siddharta Gautama? (src/zen3), 119,2 s, 3576 fotogramas. David lo sube a mano.
