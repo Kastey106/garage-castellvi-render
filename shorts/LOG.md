@@ -21,3 +21,4 @@ Notas:
 - 2026-12-23 ¿Qué es el Nirvana? (src/zen6, voz XTTS Dionisio) 1437 fotogramas
 - 2026-12-23 La noche de la iluminación (src/zen7, voz XTTS Dionisio) 2526 fotogramas
 - cinco-oraciones: zen8, 2329 frames, 23 dic 2026
+- 2026-12-25 pastores: La noche de los pastores, 80.5 s, zen9, XTTS-v2 Dionisio Schuyler
